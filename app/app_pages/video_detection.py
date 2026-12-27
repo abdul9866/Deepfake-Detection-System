@@ -28,11 +28,13 @@ uploaded = st.file_uploader(
     key="vid_uploader",
 )
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2 = st.columns(2)
 with c1:
     frame_interval = st.number_input("Frame interval (every Nth frame)", min_value=1, max_value=60, value=10, step=1)
 with c2:
     max_frames = st.number_input("Max frames to analyze", min_value=3, max_value=100, value=24, step=1)
+
+c3, c4 = st.columns([2, 1], vertical_alignment="bottom")
 with c3:
     agg_method = st.segmented_control(
         "Aggregation method",

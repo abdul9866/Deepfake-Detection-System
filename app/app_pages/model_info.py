@@ -35,7 +35,6 @@ with c2:
         info_df = pd.DataFrame(
             [
                 {"Property": "Checkpoint loaded", "Value": str(status["is_loaded"])},
-                {"Property": "Checkpoint path", "Value": str(status["checkpoint_path"])},
                 {"Property": "Smoke-test flag", "Value": str(status["is_smoke_test"])},
                 {"Property": "Trained on dataset", "Value": str(meta.get("trained_on_dataset", "Not trained / missing"))},
                 {"Property": "Saved epoch", "Value": str(meta.get("epoch", "N/A"))},
@@ -44,7 +43,10 @@ with c2:
                 {"Property": "Compute device", "Value": hw["selected_device"]},
             ]
         )
-        st.dataframe(info_df, hide_index=True, alt="Model checkpoint and hardware status table")
+        st.dataframe(info_df, hide_index=True, width="stretch", alt="Model checkpoint and hardware status table")
+
+st.caption("Active checkpoint path")
+st.code(str(status["checkpoint_path"]), language=None)
 
 st.subheader("Dataset configuration")
 ds_cfg = cfgs["default"]["dataset"]
