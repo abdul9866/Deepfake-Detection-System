@@ -1,8 +1,9 @@
 # Core deep learning & computer vision
 torch>=2.1.0
 torchvision>=0.16.0
-# OpenCV 4.x includes built-in Haar cascades; OpenCV 5.x requires YuNet ONNX under models/face_detection/
-opencv-python>=4.8.0,<5.0.0
+# OpenCV 4.x includes built-in Haar cascades; use headless build on Linux cloud deployments (e.g., Streamlit Cloud)
+opencv-python-headless>=4.8.0,<5.0.0; sys_platform == "linux"
+opencv-python>=4.8.0,<5.0.0; sys_platform != "linux"
 Pillow>=10.0.0
 
 # Scientific computing & data handling
@@ -15,8 +16,8 @@ scikit-learn>=1.3.0
 matplotlib>=3.7.0
 seaborn>=0.13.0
 
-# Web application
-streamlit>=1.32.0
+# Web application (uses st.navigation, st.badge, width="stretch", and alt= accessibility params)
+streamlit>=1.57.0
 
 # Configuration, logging & utilities
 PyYAML>=6.0
