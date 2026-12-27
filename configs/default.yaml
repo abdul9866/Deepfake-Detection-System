@@ -1,0 +1,75 @@
+# Default global configuration for the Deepfake Detection System
+project:
+  name: "Deepfake Detection and Reliability Analysis System"
+  version: "1.0.0"
+  seed: 42
+  baseline_reference: "FaceForensics++ (Rossler et al., ICCV 2019)"
+
+paths:
+  data_root: "data"
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  splits_dir: "data/splits"
+  checkpoints_dir: "models/checkpoints"
+  calibration_dir: "models/calibration"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+  metrics_dir: "reports/metrics"
+  explanations_dir: "reports/explanations"
+  runs_dir: "reports/runs"
+
+hardware:
+  # auto, cpu, cuda, mps
+  device: "auto"
+  num_workers: 2
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+
+# Dataset configuration (FaceForensics++ layout by default)
+# Paths can be changed here without modifying core code.
+dataset:
+  name: "FaceForensics++"
+  supported_datasets:
+    - "FaceForensics++"
+    - "Celeb-DF"
+    - "DFDC"
+  root_dir: "data/raw/FaceForensics++"
+  compression_level: "c23"  # c0 (raw), c23 (HQ), c40 (LQ)
+  real_subdir: "original_sequences/youtube/{compression}/videos"
+  fake_subdirs:
+    DeepFakes: "manipulated_sequences/Deepfakes/{compression}/videos"
+    Face2Face: "manipulated_sequences/Face2Face/{compression}/videos"
+    FaceSwap: "manipulated_sequences/FaceSwap/{compression}/videos"
+    NeuralTextures: "manipulated_sequences/NeuralTextures/{compression}/videos"
+  # Generic flat-folder layout fallback (e.g., data/raw/images/real, data/raw/images/fake)
+  generic_real_dir: "data/raw/images/real"
+  generic_fake_dir: "data/raw/images/fake"
+  # Video-level split counts from FaceForensics++ paper (720 / 140 / 140 out of 1000)
+  split_ratios:
+    train: 0.72
+    val: 0.14
+    test: 0.14
+  split_csv: "data/splits/ffpp_splits.csv"
+  class_labels:
+    0: "REAL"
+    1: "FAKE"
+
+# Preprocessing settings aligned with FaceForensics++ paper
+preprocessing:
+  input_size: 299          # Standard XceptionNet input size
+  face_crop_scale: 1.3     # Conservative crop factor from FaceForensics++ Sec. 4.2
+  detector_backend: "auto" # auto, haar, dnn
+  min_face_size: 40
+  normalize_mean: [0.5, 0.5, 0.5]
+  normalize_std: [0.5, 0.5, 0.5]
+
+# Supported file types and safety limits
+limits:
+  max_image_mb: 15
+  max_video_mb: 150
+  allowed_image_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
+  allowed_video_extensions: [".mp4", ".avi", ".mov", ".mkv", ".webm"]
+  max_video_duration_sec: 180
+  max_video_frames_to_analyze: 120

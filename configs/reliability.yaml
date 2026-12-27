@@ -1,0 +1,50 @@
+# Reliability, calibration, and uncertainty-aware decision configuration
+#
+# IMPORTANT ACADEMIC NOTE:
+# Default values below are CONSERVATIVE PLACEHOLDERS until fitted/validated on a
+# held-out validation split via scripts/evaluate.py or reliability.fit_thresholds().
+# Do NOT report placeholder thresholds as scientifically validated results.
+
+calibration:
+  method: "temperature_scaling"
+  calibration_file: "models/calibration/temperature_scaling.json"
+  n_bins: 15
+  # Default temperature (1.0 = uncalibrated identity scaling)
+  default_temperature: 1.0
+
+thresholds:
+  # Set to true ONLY after running validation threshold selection and saving validated values
+  is_validated: false
+  validation_source: "unvalidated_defaults"
+  validation_date: null
+  # Decision thresholds applied to P(FAKE):
+  #   P(FAKE) >= fake_threshold  -> candidate FAKE
+  #   P(FAKE) <= real_threshold  -> candidate REAL
+  #   otherwise                  -> UNCERTAIN (abstention band)
+  fake_threshold: 0.65
+  real_threshold: 0.35
+  # Minimum confidence = max(P(REAL), P(FAKE)) required to emit REAL or FAKE
+  min_confidence: 0.65
+
+video_reliability:
+  # Maximum allowable disagreement (standard deviation of P(FAKE) across valid frames)
+  # before downgrading a prediction to UNCERTAIN
+  max_frame_std: 0.25
+  # Maximum allowable fraction of frames disagreeing with majority class
+  max_flip_rate: 0.35
+  # Minimum number of valid face frames required for a video-level decision
+  min_valid_frames: 3
+
+quality_reliability:
+  # Whether low image/face quality triggers an UNCERTAIN downgrade when confidence is borderline
+  enforce_quality_gate: true
+  # Composite quality score in [0, 1] below which a quality warning is attached
+  quality_warning_threshold: 0.45
+  # Quality score below which prediction is escalated to UNCERTAIN unless very high confidence
+  quality_abstain_threshold: 0.25
+  # If quality is between abstain and warning, require this higher confidence margin
+  low_quality_confidence_boost: 0.12
+
+selective_prediction:
+  # Coverage targets evaluated in Experiment D (risk-versus-coverage)
+  target_coverages: [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]

@@ -1,0 +1,16 @@
+# Streamlit academic dashboard theme configuration
+# Uses native theming without brittle custom CSS overrides.
+
+[theme]
+primaryColor = "#1d4ed8"
+backgroundColor = "#f8fafc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0f172a"
+font = "sans serif"
+
+[server]
+maxUploadSize = 150
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,62 @@
+# Model training configuration
+# Follows FaceForensics++ (Rossler et al., 2019) two-stage XceptionNet fine-tuning protocol
+
+model:
+  architecture: "xception"  # Primary: xception | Future baseline: mobilenet_v2, simple_cnn
+  num_classes: 2
+  dropout: 0.5
+  pretrained: false         # Set true ONLY if timm/weights are available and license-permitted
+  pretrained_source: "none" # none | timm_imagenet | local_checkpoint
+  pretrained_weights_path: ""
+  target_gradcam_layer: "conv4"
+
+training:
+  seed: 42
+  # Two-stage schedule from FaceForensics++ Sec. 4.2.2:
+  # Stage 1: freeze backbone, train classification head (paper: 3 epochs)
+  # Stage 2: unfreeze full network, fine-tune (paper: 15 epochs)
+  freeze_backbone_epochs: 3
+  epochs: 18
+  batch_size: 16
+  val_batch_size: 16
+  learning_rate_head: 0.001
+  learning_rate_finetune: 0.0002
+  weight_decay: 0.0001
+  optimizer: "adam"         # adam | adamw | sgd
+  scheduler: "cosine"       # cosine | plateau | step | none
+  step_size: 5
+  gamma: 0.5
+  early_stopping_patience: 5
+  early_stopping_metric: "val_auc"  # val_auc | val_accuracy | val_loss
+  use_class_weights: true
+  mixed_precision: true     # Automatically disabled on CPU
+  grad_clip_norm: 1.0
+  frames_per_video_train: 10
+  frames_per_video_val: 8
+  frames_per_video_test: 8
+  resume_from: ""
+
+augmentation:
+  enabled: true
+  horizontal_flip_prob: 0.5
+  rotation_degrees: 10
+  color_jitter:
+    brightness: 0.15
+    contrast: 0.15
+    saturation: 0.1
+    hue: 0.02
+  random_jpeg_compression_prob: 0.2
+  jpeg_quality_range: [50, 95]
+
+checkpointing:
+  save_dir: "models/checkpoints"
+  filename_prefix: "xception_ffpp"
+  save_best_only: false
+  keep_last: true
+
+smoke_test:
+  epochs: 2
+  freeze_backbone_epochs: 1
+  batch_size: 4
+  num_samples_per_class: 12
+  image_size: 299
